@@ -75,7 +75,6 @@ exports.getCourseDiscussions = async (req, res, next) => {
             ];
         }
  
-        console.log('Current user role:', req.user.role); // Debug log
  
         const posts = await ForumPost.find(query)
             .populate({
@@ -90,10 +89,6 @@ exports.getCourseDiscussions = async (req, res, next) => {
             .limit(limit)
             .sort({ isPinned: -1, createdAt: -1 });
  
-        // Debug log for the first post's replies
-        if (posts.length > 0 && posts[0].replies.length > 0) {
-            console.log('Sample reply author:', posts[0].replies[0].author);
-        }
  
         const total = await ForumPost.countDocuments(query);
  
@@ -276,7 +271,6 @@ exports.addReply = async (req, res, next) => {
             return next(createError(403, 'You are not authorized to reply to this post'));
         }
  
-        console.log('User adding reply:', req.user); // Debug log
  
         const reply = {
             author: req.user._id,
@@ -294,7 +288,6 @@ exports.addReply = async (req, res, next) => {
             });
         const newReply = populatedPost.replies[populatedPost.replies.length - 1];
  
-        console.log('New reply with author:', newReply); // Debug log
  
         // Create notification for the post author
         const authorForumNotification = new Notification({

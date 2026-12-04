@@ -38,8 +38,8 @@ exports.authenticateUser = async (req, res, next) => {
             }
             throw err;
         }
-    } catch (error) {
-        console.error('Auth Error:', error);
+    } catch {
+        console.error('Authentication middleware failed.');
         next(createError(401, 'Authentication failed'));
     }
 };

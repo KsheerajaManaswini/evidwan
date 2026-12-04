@@ -1,0 +1,12 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+build/
+coverage/
+
+# User-uploaded files
+backend/uploads/
