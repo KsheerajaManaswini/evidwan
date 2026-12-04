@@ -109,7 +109,7 @@ describe("User Controller", () => {
     it("should return 401 if password is invalid", async () => {
       User.findOne.mockResolvedValue({
         _id: TEST_OBJECT_ID,
-        email: "ksheermanu@gmail.com",
+        email: "student@example.com",
         password: "$2b$10$hCCBCMtssDT2ILb7iHDnAuZ0Rc8XxtUkSj.7uNk60gKIbf.7XGUiu"
       });
       bcrypt.compare.mockResolvedValue(false);

@@ -73,7 +73,6 @@ const AuthForm = () => {
       setError("");
     } catch (error: any) {
       setSuccess("");
-      console.error("Error during signup:", error);
       setError(error.response?.data?.error || "Error during signup.");
     }
   };
@@ -88,7 +87,6 @@ const AuthForm = () => {
       setError("");
       setSuccess(data.message);
     } catch (error: any) {
-      console.error("Error during sending signup OTP:", error);
       setSuccess("");
       setError(error.response?.data?.error || "Error during sending signup OTP.");
     }
@@ -102,7 +100,6 @@ const AuthForm = () => {
       const data = await forgotPassword(email);
       setSuccess(data.message);
     } catch (error: any) {
-      console.error("Error during sending forgot password OTP:", error);
       setError(error.response?.data?.error || "Error during sending forgot password OTP.");
     }
   };
@@ -113,13 +110,11 @@ const AuthForm = () => {
     }
     try {
       const data = await login(email, password);
-      console.log(data);
       window.sessionStorage.setItem("token", data.token);
       window.sessionStorage.setItem("userRole", data.user.role);
       window.sessionStorage.setItem("userId", data.user.id);
       navigate(data.user.role === "Instructor" ? "/instructor/home" : "/student/home");
     } catch (error: any) {
-      console.error("Error during login:", error);
       setError(error.response?.data?.error || "Error during login.");
     }
   };
@@ -140,7 +135,6 @@ const AuthForm = () => {
       setIsForgotPassword(false);
     } catch (error: any) {
       setSuccess("");
-      console.error("Error during reset password:", error);
       setError(error.response?.data?.error || "Error during reset password.");
     }
   };

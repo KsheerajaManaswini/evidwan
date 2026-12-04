@@ -40,11 +40,10 @@ const sendEmail = async (to, subject, text) => {
   };
  
   try {
-    const info = await transporter.sendMail(mailOptions);
-    console.log("Email sent successfully:", info.response);
+    await transporter.sendMail(mailOptions);
     return true;
-  } catch (error) {
-    console.error("Error during email sending:", error);
+  } catch {
+    console.error("Email delivery failed.");
     return false;
   }
 };
@@ -66,15 +65,12 @@ const signupOTP = async (req, res) => {
     const otpGenerated = Math.floor(100000 + Math.random() * 900000);
  
     // Save OTP in the temporary collection
-    const otpEntry = await Otp.findOneAndUpdate(
+    await Otp.findOneAndUpdate(
       { email },
       { otp: otpGenerated, otpExpires: Date.now() + 15 * 60 * 1000 }, // OTP expires in 15 minutes
       { upsert: true, new: true }
     );
  
-    // Debugging logs
-    console.log("Saved OTP:", otpEntry.otp);
-    console.log("Saved OTP Expiry Time:", otpEntry.otpExpires);
  
     const emailSent = await sendEmail(
       email,
@@ -87,8 +83,8 @@ const signupOTP = async (req, res) => {
     } else {
       res.status(500).json({ error: "Failed to send OTP. Please try again later." });
     }
-  } catch (error) {
-    console.error("Error during OTP sending:", error);
+  } catch {
+    console.error("Signup OTP request failed.");
     res.status(500).json({ error: "Server error." });
   }
 };
@@ -161,8 +157,8 @@ const signup =  async (req, res) => {
     }
  
     res.status(201).json({ message: "Signup successful!" });
-  } catch (error) {
-    console.error("Error during signup:", error);
+  } catch {
+    console.error("Signup request failed.");
     res.status(500).json({ error: "Server error." });
   }
 };
@@ -175,13 +171,11 @@ const login = async (req, res) => {
     // Fetch user from the database
     const user = await User.findOne({ email });
     if (!user) {
-      console.log("User not found for email:", email);
       return res.status(404).json({ error: "Invalid email or password." });
     }
  
     // Compare the provided password with the hashed password in the database
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    console.log("Password comparison result:", isPasswordValid);
  
     if (!isPasswordValid) {
       return res.status(401).json({ error: "Invalid email or password." });
@@ -209,8 +203,8 @@ const login = async (req, res) => {
       },
       token,
     });
-  } catch (error) {
-    console.error("Error during login:", error);
+  } catch {
+    console.error("Login request failed.");
     res.status(500).json({ error: "Server error." });
   }
 };
@@ -229,9 +223,6 @@ const forgotPassword = async (req, res) => {
       user.otpExpires = Date.now() + 15 * 60 * 1000; // OTP expires in 15 minutes
       await user.save();
  
-      // Debugging logs
-      console.log("Saved Reset OTP:", user.resetOtp);
-      console.log("Saved OTP Expiry Time:", user.otpExpires);
  
       const emailSent = await sendEmail(
         email,
@@ -244,8 +235,8 @@ const forgotPassword = async (req, res) => {
       } else {
         res.status(500).json({ error: "Failed to send OTP. Please try again later." });
       }
-    } catch (error) {
-      console.error("Error during forgot password:", error);
+    } catch {
+      console.error("Password-reset OTP request failed.");
       res.status(500).json({ error: "Server error." });
     }
   };
@@ -257,12 +248,6 @@ const resetPassword = async (req, res) => {
     try {
       const user = await User.findOne({ email });
  
-      // Debugging logs
-      console.log("Retrieved User:", user);
-      console.log("Provided OTP:", otp);
-      console.log("Stored Reset OTP:", user.resetOtp);
-      console.log("Reset OTP Expiry Time:", user.otpExpires);
-      console.log("Current Time:", Date.now());
  
       if (!user) return res.status(404).json({ error: "User not found." });
  
@@ -298,8 +283,8 @@ const resetPassword = async (req, res) => {
       await resetNotification.save();
  
       res.status(200).json({ message: "Password reset successful." });
-    } catch (error) {
-      console.error("Error during reset password:", error);
+    } catch {
+      console.error("Password reset failed.");
       res.status(500).json({ error: "Server error." });
     }
   };
